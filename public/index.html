@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#23263a" />
+  <meta name="description" content="봇, 온라인 플레이어들과 페인트를 쏘며 땅따먹기를 하는 웹 게임" />
+  <title>CAU 스쿨 페인트</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="splash-bg" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+  </div>
+
+  <!-- 로딩 -->
+  <section id="screen-loading" class="screen active">
+    <div class="card center">
+      <div class="logo">🎨</div>
+      <p>불러오는 중...</p>
+    </div>
+  </section>
+
+  <!-- 로그인 -->
+  <section id="screen-login" class="screen">
+    <div class="card center">
+      <h1 class="title"><span class="t1">CAU</span> <span class="t2">스쿨 페인트</span></h1>
+      <p class="sub">페인트를 쏴서 맵을 우리 팀 색으로 더 많이 칠하면 승리!</p>
+      <button id="btn-google" class="btn btn-google">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Google로 로그인
+      </button>
+      <button id="btn-guest" class="btn btn-ghost">방문자로 입장</button>
+      <p id="login-msg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- 메뉴 -->
+  <section id="screen-menu" class="screen">
+    <div class="menu-wrap">
+      <header class="menu-head">
+        <h1 class="title small"><span class="t1">CAU</span> <span class="t2">스쿨 페인트</span></h1>
+        <div class="user">
+          <span id="user-label"></span>
+          <button id="btn-logout" class="btn btn-mini">로그아웃</button>
+        </div>
+      </header>
+
+      <div class="menu-grid">
+        <div class="card">
+          <label class="field">
+            <span>닉네임</span>
+            <input id="nick" maxlength="12" autocomplete="off" />
+          </label>
+
+          <div class="field">
+            <span>무기 선택</span>
+            <div id="weapons" class="weapons"></div>
+          </div>
+
+          <button id="btn-online" class="btn btn-primary big">🌐 온라인 대전</button>
+          <p id="online-msg" class="msg"></p>
+
+          <div class="row">
+            <button id="btn-practice" class="btn btn-secondary big">🤖 봇과 연습</button>
+            <select id="difficulty" aria-label="봇 난이도">
+              <option value="easy">쉬움</option>
+              <option value="normal" selected>보통</option>
+              <option value="hard">어려움</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🏆 랭킹 TOP 10</h2>
+          <ol id="leaderboard" class="leaderboard"><li class="muted">불러오는 중...</li></ol>
+          <p class="muted tiny">Google 로그인 사용자의 온라인 대전 기록만 저장됩니다. (점수 = 칠한 칸 수)</p>
+
+          <h2>🎮 조작법</h2>
+          <ul class="help">
+            <li><b>PC</b>: WASD/방향키 이동 · 마우스 조준 · 클릭(또는 스페이스) 발사</li>
+            <li><b>모바일</b>: 왼쪽 화면 드래그 이동 · 오른쪽 화면 드래그 조준+발사</li>
+            <li>우리 팀 색 위에서는 빠르고 잉크가 빨리 찹니다. 상대 색 위에서는 느려져요.</li>
+            <li>3분 뒤 더 많은 면적을 칠한 팀이 승리!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 게임 -->
+  <section id="screen-game" class="screen game">
+    <canvas id="canvas"></canvas>
+    <div class="hud">
+      <div class="hud-top">
+        <button id="btn-exit" class="btn btn-mini">✕ 나가기</button>
+        <div class="scoreboard">
+          <span id="pct1" class="pct p1">0%</span>
+          <div class="scorebar"><div id="score1" class="s1"></div><div id="score2" class="s2"></div></div>
+          <span id="pct2" class="pct p2">0%</span>
+        </div>
+        <div id="timer" class="timer">-</div>
+      </div>
+      <div id="killfeed" class="killfeed"></div>
+      <div id="hud-center" class="hud-center"></div>
+      <div id="respawn" class="respawn"></div>
+      <div class="hud-bottom">
+        <div id="weapon-name" class="weapon-name"></div>
+        <div class="bar hp"><div id="hp"></div><label>체력</label></div>
+        <div id="ink-wrap" class="bar ink"><div id="ink"></div><label>잉크</label></div>
+        <div id="stats" class="stats"></div>
+      </div>
+      <div class="rotate-hint">📱 가로 화면으로 돌리면 더 잘 보여요</div>
+    </div>
+  </section>
+
+  <!-- 매칭 중 -->
+  <div id="matching" class="overlay">
+    <div class="card center">
+      <div class="spinner"></div>
+      <p id="matching-text">상대를 찾는 중...</p>
+      <button id="btn-cancel-match" class="btn btn-ghost">취소</button>
+    </div>
+  </div>
+
+  <!-- 결과 -->
+  <div id="result" class="overlay">
+    <div class="card center result-card">
+      <h1 id="result-title"></h1>
+      <div class="result-bars">
+        <div class="rb"><span class="lbl">블루</span><div class="rbar"><div id="rb1" class="s1"></div></div><span id="rp1"></span></div>
+        <div class="rb"><span class="lbl">오렌지</span><div class="rbar"><div id="rb2" class="s2"></div></div><span id="rp2"></span></div>
+      </div>
+      <p id="result-stats" class="result-stats"></p>
+      <table class="players"><tbody id="result-players"></tbody></table>
+      <p id="result-saved" class="muted tiny"></p>
+      <div class="row">
+        <button id="btn-again" class="btn btn-primary">다시 하기</button>
+        <button id="btn-menu" class="btn btn-ghost">메뉴로</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

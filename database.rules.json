@@ -1,0 +1,34 @@
+{
+  "rules": {
+    "mm": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "rooms": {
+      ".read": "auth != null",
+      ".indexOn": ["c"],
+      "$room": {
+        ".write": "auth != null && !newData.exists() && data.child('c').val() < now - 1800000",
+        "c": { ".write": "auth != null" },
+        "meta": { ".write": "auth != null" },
+        "paint": { ".write": "auth != null" },
+        "bots": { ".write": "auth != null" },
+        "ev": {
+          ".indexOn": ["t"],
+          "$ev": { ".write": "auth != null && !data.exists()" }
+        },
+        "players": {
+          "$uid": { ".write": "auth != null && auth.uid === $uid" }
+        }
+      }
+    },
+    "lb": {
+      ".read": true,
+      ".indexOn": ["p"],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous'",
+        ".validate": "newData.hasChildren(['n', 'p', 'g', 'w']) && newData.child('n').isString() && newData.child('n').val().length <= 16 && newData.child('p').isNumber() && newData.child('g').isNumber() && newData.child('w').isNumber()"
+      }
+    }
+  }
+}
