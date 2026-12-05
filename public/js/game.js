@@ -16,6 +16,12 @@ function angLerp(a, b, f) {
   while (d < -Math.PI) d += TAU;
   return a + d * f;
 }
+function turnToward(a, b, max) {
+  let d = b - a;
+  while (d > Math.PI) d -= TAU;
+  while (d < -Math.PI) d += TAU;
+  return a + clamp(d, -max, max);
+}
 function hashStr(s) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -461,17 +467,16 @@ export class Game {
       if (phase !== 'ended' && now >= e.respawnAt) this.respawn(e, now);
       return;
     }
-    let mx = 0, my = 0, aim = e.a, fire = false;
+    let mx = 0, my = 0, fire = false;
     if (e.id === this.meId) {
-      const inp = this.input.read(e, this.cam);
-      mx = inp.mx; my = inp.my; fire = inp.fire;
-      if (inp.aim != null) aim = inp.aim;
+      ({ mx, my, fire } = this.input.read());
     } else {
       const b = this.brains.get(e.id);
-      if (b) ({ mx, my, aim, fire } = b.think(e, this, dt, now));
+      if (b) ({ mx, my, fire } = b.think(e, this, dt, now));
     }
     if (phase !== 'play') { mx = 0; my = 0; fire = false; }
-    e.a = aim;
+    // 정면 발사: 움직이는 방향으로 몸을 돌린다
+    if (Math.hypot(mx, my) > 0.05) e.a = turnToward(e.a, Math.atan2(my, mx), 14 * dt);
     const W = WEAPONS[e.w];
     const k = cellIdx(e.x, e.y);
     const ground = k >= 0 ? this.paint.grid[k] : 0;
@@ -712,8 +717,8 @@ export class Game {
     ctx.beginPath(); ctx.ellipse(e.x, e.y + PLAYER_R * 0.8, PLAYER_R, PLAYER_R * 0.45, 0, 0, TAU); ctx.fill();
     // 총
     const W = WEAPONS[e.w];
-    const gl = W.key === 'blaster' ? 26 : W.key === 'spray' ? 18 : 22;
-    const gw = W.key === 'spray' ? 10 : 7;
+    const gl = { blaster: 26, spray: 18, shotgun: 20, bomb: 18 }[W.key] || 22;
+    const gw = { spray: 10, shotgun: 11, bomb: 13 }[W.key] || 7;
     ctx.save();
     ctx.translate(e.x, e.y);
     ctx.rotate(e.a);

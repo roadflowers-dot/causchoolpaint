@@ -4,7 +4,7 @@ import { OnlineNet } from './net.js';
 import { WEAPONS, TEAM_COLORS, TEAM_NAMES } from './constants.js';
 
 const $ = (id) => document.getElementById(id);
-const WEAPON_ICONS = ['🔫', '🎯', '💨'];
+const WEAPON_ICONS = ['🔫', '🎯', '💨', '💥', '💣'];
 
 const state = {
   fb: null,

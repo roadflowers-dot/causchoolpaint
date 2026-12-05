@@ -72,20 +72,26 @@ export class BotBrain {
       const lead = (dist / W.speed) * 0.7;
       const ax = t.x + (t.vx || 0) * lead, ay = t.y + (t.vy || 0) * lead;
       this.err = Math.max(-1, Math.min(1, this.err + (Math.random() - 0.5) * dt * 5));
+      // 사람과 같은 규칙: 몸이 향한 방향(=이동 방향)으로만 쏜다
       aim = Math.atan2(ay - e.y, ax - e.x) + this.err * this.d.aimErr;
       if (e.ink < W.ink * 2 + 3) this.retreatUntil = now + 1400;
       const retreating = now < this.retreatUntil;
-      fire = !retreating && now - this.seenAt > this.d.react && dist < W.range + 30 && e.ink >= W.ink;
-      const ux = dx / dist, uy = dy / dist;
-      const want = W.range * 0.65;
-      let radial = dist > want + 40 ? 1 : dist < want - 60 ? -1 : 0;
-      if (retreating) radial = -1;
-      if (now > this.strafeUntil) {
-        this.strafe = -this.strafe;
-        this.strafeUntil = now + 500 + Math.random() * 1000;
+      if (retreating) {
+        if (now > this.strafeUntil) {
+          this.strafe = -this.strafe;
+          this.strafeUntil = now + 500 + Math.random() * 1000;
+        }
+        const away = aim + Math.PI + this.strafe * 0.6;
+        mx = Math.cos(away); my = Math.sin(away);
+      } else {
+        // 멀면 다가가고, 사거리 안이면 천천히 조금씩 움직이며 몸을 돌린다
+        const mag = dist > W.range * 0.7 ? 1 : 0.12;
+        mx = Math.cos(aim) * mag; my = Math.sin(aim) * mag;
+        let diff = aim - e.a;
+        while (diff > Math.PI) diff -= TAU;
+        while (diff < -Math.PI) diff += TAU;
+        fire = Math.abs(diff) < 0.35 && now - this.seenAt > this.d.react && dist < W.range + 30 && e.ink >= W.ink;
       }
-      mx = ux * radial - uy * this.strafe * 0.8;
-      my = uy * radial + ux * this.strafe * 0.8;
       this.path = [];
     } else {
       if (this.pi >= this.path.length || now > this.goalUntil) this.pickGoal(e, g, now);
@@ -99,7 +105,11 @@ export class BotBrain {
         if (d < 12) this.pi++;
         else { mx = dx / d; my = dy / d; }
       }
-      if (mx || my) aim = Math.atan2(my, mx) + Math.sin(now / 280 + this.wobble) * 0.55;
+      if (mx || my) {
+        // 칠하면서 가도록 살짝 지그재그
+        const a = Math.atan2(my, mx) + Math.sin(now / 280 + this.wobble) * 0.45;
+        mx = Math.cos(a); my = Math.sin(a);
+      }
       if (e.ink < 20) this.retreatUntil = now + 1500;
       fire = e.ink > 30 && now > this.retreatUntil;
     }
@@ -115,6 +125,6 @@ export class BotBrain {
       this.stuckCheckAt = now; this.lastX = e.x; this.lastY = e.y;
     }
     if (now < this.nudgeUntil) { mx = Math.cos(this.nudgeA); my = Math.sin(this.nudgeA); }
-    return { mx, my, aim, fire };
+    return { mx, my, fire };
   }
 }

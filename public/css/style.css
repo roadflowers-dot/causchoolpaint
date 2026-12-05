@@ -77,7 +77,7 @@ html, body {
 }
 .field input:focus { outline: none; border-color: var(--blue); }
 
-.weapons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.weapons { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; }
 .weapon {
   border: 2px solid #dfe2ec; border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer;
   background: #fafbff; font-family: inherit; color: var(--text);
@@ -99,7 +99,7 @@ html, body {
 .help { padding-left: 18px; margin: 0; font-size: 14px; line-height: 1.6; }
 
 /* 게임 화면 */
-#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: default; }
 .hud { position: absolute; inset: 0; pointer-events: none; color: #fff; font-weight: 700; }
 .hud .btn { pointer-events: auto; }
 .hud-top {

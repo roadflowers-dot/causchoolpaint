@@ -40,6 +40,16 @@ export const WEAPONS = [
     rate: 90, speed: 430, range: 175, dmg: 11, ink: 1.5, spread: 0.45, pellets: 2,
     splatR: 20, trailEvery: 26, trailR: 12, bulletR: 4, move: 1.1,
   },
+  {
+    key: 'shotgun', name: '페인트 산탄총', desc: '한 번에 5발, 가까이서 강력',
+    rate: 560, speed: 620, range: 230, dmg: 17, ink: 6, spread: 0.55, pellets: 5,
+    splatR: 21, trailEvery: 38, trailR: 9, bulletR: 4, move: 1.0,
+  },
+  {
+    key: 'bomb', name: '페인트 폭탄', desc: '느린 폭탄, 떨어진 곳을 크게 칠함',
+    rate: 950, speed: 380, range: 340, dmg: 55, ink: 15, spread: 0.0, pellets: 1,
+    splatR: 72, trailEvery: 55, trailR: 8, bulletR: 10, move: 0.95,
+  },
 ];
 
 export const BOT_NAMES = [

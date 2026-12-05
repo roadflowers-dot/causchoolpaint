@@ -73,28 +73,17 @@ export class Input {
     return { dx, dy, l: Math.min(l, STICK_R) };
   }
 
-  // cam: {x, y, scale} - 화면 좌표 변환용
-  read(me, cam) {
+  read() {
     const k = this.keys;
     let mx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
     let my = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);
-    let aim = null, fire = false;
     if (this.left) {
       const v = Input.stickVec(this.left);
       if (v.l > 6) { mx = v.dx / STICK_R; my = v.dy / STICK_R; }
     }
-    if (this.right) {
-      const v = Input.stickVec(this.right);
-      if (v.l > 8) aim = Math.atan2(v.dy, v.dx);
-      fire = v.l > STICK_R * 0.35;
-    } else if (this.mouse.seen && !this.isTouch) {
-      const sx = (me.x - cam.x) * cam.scale, sy = (me.y - cam.y) * cam.scale;
-      aim = Math.atan2(this.mouse.y - sy, this.mouse.x - sx);
-      fire = this.mouse.down || k.has('Space');
-    } else {
-      fire = k.has('Space');
-    }
-    return { mx, my, aim, fire };
+    // 조준은 없음: 항상 바라보는(이동하는) 방향으로 발사
+    const fire = !!this.right || this.mouse.down || k.has('Space') || k.has('KeyJ');
+    return { mx, my, fire };
   }
 
   drawSticks(ctx) {
@@ -102,7 +91,7 @@ export class Input {
     const draw = (s, label, color) => {
       const ox = s ? s.ox : null, oy = s ? s.oy : null;
       if (!s) return;
-      const v = Input.stickVec(s);
+      const v = label === '발사' ? { dx: 0, dy: 0 } : Input.stickVec(s);
       ctx.globalAlpha = 0.35;
       ctx.fillStyle = '#ffffff';
       ctx.beginPath(); ctx.arc(ox, oy, STICK_R, 0, Math.PI * 2); ctx.fill();
